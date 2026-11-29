@@ -35,7 +35,7 @@
     "type": "git",
     "url": "https://github.com/CrawlCove/seo-mcp-server.git"
   },
-  "homepage": "https://crawlcove.com/?utm_source=github&utm_medium=seo-mcp-server",
+  "homepage": "https://crawlcove.com/?utm_source=github&utm_medium=referral&utm_campaign=seo-mcp-server",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.31.0",
     "crawlcove": "^1.2.1",

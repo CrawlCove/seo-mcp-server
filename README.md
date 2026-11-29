@@ -1,4 +1,4 @@
-<a href="https://crawlcove.com/download?utm_source=github&utm_medium=readme&utm_campaign=seo-mcp-server"><img src="https://raw.githubusercontent.com/CrawlCove/.github/main/banners/seo-mcp-server.svg" width="1200" alt="seo-mcp-server: Crawl a site, list SEO issues, inspect pages and find broken links from inside Claude, Cursor and other AI assistants." /></a>
+<a href="https://crawlcove.com/download?utm_source=github&utm_medium=referral&utm_campaign=seo-mcp-server"><img src="https://raw.githubusercontent.com/CrawlCove/.github/main/banners/seo-mcp-server.svg" width="1200" alt="seo-mcp-server: Crawl a site, list SEO issues, inspect pages and find broken links from inside Claude, Cursor and other AI assistants." /></a>
 
 # seo-mcp-server
 
@@ -79,9 +79,9 @@ Things to ask once it is connected:
 
 ## Works with CrawlCove
 
-This server is the assistant-facing half of [Crawl Cove](https://crawlcove.com/?utm_source=github&utm_medium=seo-mcp-server), the desktop SEO crawler. For anything past 200 pages, for history over time, for Search Console data next to the crawl, or to fix findings in bulk, run the crawl in the desktop app and hand its export to `load_export`.
+This server is the assistant-facing half of [Crawl Cove](https://crawlcove.com/?utm_source=github&utm_medium=referral&utm_campaign=seo-mcp-server), the desktop SEO crawler. For anything past 200 pages, for history over time, for Search Console data next to the crawl, or to fix findings in bulk, run the crawl in the desktop app and hand its export to `load_export`.
 
-This repo has its own page on crawlcove.com: [Crawl Cove MCP server](https://crawlcove.com/open-source/crawlcove-mcp?utm_source=github&utm_medium=seo-mcp-server).
+This repo has its own page on crawlcove.com: [Crawl Cove MCP server](https://crawlcove.com/open-source/crawlcove-mcp?utm_source=github&utm_medium=referral&utm_campaign=seo-mcp-server).
 
 ## Development
 
