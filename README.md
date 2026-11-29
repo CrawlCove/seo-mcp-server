@@ -11,14 +11,14 @@ An **SEO MCP server** for Claude, Cursor, Claude Code and any other MCP client: 
 ## Quick start
 
 ```sh
-claude mcp add crawlcove -- npx -y github:CrawlCove/seo-mcp-server
+claude mcp add crawlcove -- npx -y crawlcove-mcp
 ```
 
 Then ask Claude Code: *"Crawl https://crawlcove.github.io/seo-test-site/ and list the broken links with the pages that link to them."* Other clients are below.
 
 ## Setup
 
-Requires Node 18+. Nothing to install: MCP clients run the server with `npx` straight from GitHub (the npm package is coming).
+Requires Node 18+. Nothing to install: MCP clients run the server with `npx` from the [crawlcove-mcp](https://www.npmjs.com/package/crawlcove-mcp) package on npm.
 
 **Claude Desktop**, in `claude_desktop_config.json`:
 
@@ -27,7 +27,7 @@ Requires Node 18+. Nothing to install: MCP clients run the server with `npx` str
   "mcpServers": {
     "crawlcove": {
       "command": "npx",
-      "args": ["-y", "github:CrawlCove/seo-mcp-server"]
+      "args": ["-y", "crawlcove-mcp"]
     }
   }
 }
@@ -36,7 +36,7 @@ Requires Node 18+. Nothing to install: MCP clients run the server with `npx` str
 **Claude Code:**
 
 ```sh
-claude mcp add crawlcove -- npx -y github:CrawlCove/seo-mcp-server
+claude mcp add crawlcove -- npx -y crawlcove-mcp
 ```
 
 **Cursor**, in `.cursor/mcp.json` in your project (or the global one):
@@ -46,7 +46,7 @@ claude mcp add crawlcove -- npx -y github:CrawlCove/seo-mcp-server
   "mcpServers": {
     "crawlcove": {
       "command": "npx",
-      "args": ["-y", "github:CrawlCove/seo-mcp-server"]
+      "args": ["-y", "crawlcove-mcp"]
     }
   }
 }

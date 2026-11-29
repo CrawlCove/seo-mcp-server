@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1, 2026-11-29
+
+- Published to npm as `crawlcove-mcp`, so clients start it with `npx -y crawlcove-mcp`.
+- The crawler now comes from the `crawlcove` 1.2.1 package on npm instead of a GitHub tag.
+
 ## 1.1.0, 2026-11-20
 
 - `duplicate-title` only compares pages that compete in search: a noindex page,

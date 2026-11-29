@@ -22,7 +22,7 @@ export function createServer(opts = {}) {
     const readFile = opts.readFile ?? ((p) => readFileSync(p, 'utf8'));
     const now = opts.now ?? (() => new Date());
     const state = { dataset: null };
-    const server = new McpServer({ name: 'crawlcove', version: '1.1.0' });
+    const server = new McpServer({ name: 'crawlcove', version: '1.1.1' });
     server.registerTool('crawl_site', {
         title: 'Crawl a site',
         description: `Crawl a website live (same-origin, breadth-first, robots.txt respected) and make the result the active dataset for the other tools. ` +

@@ -1,6 +1,6 @@
 {
   "name": "crawlcove-mcp",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "MCP server that gives Claude, Cursor and other AI assistants your site's SEO crawl data: crawl a site, list issues, inspect pages, find broken links.",
   "type": "module",
   "bin": {
@@ -38,7 +38,7 @@
   "homepage": "https://crawlcove.com/?utm_source=github&utm_medium=seo-mcp-server",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.31.0",
-    "crawlcove": "github:CrawlCove/seo-crawler-cli#v1.1.2",
+    "crawlcove": "^1.2.1",
     "zod": "^4.6.5"
   },
   "devDependencies": {

@@ -53,7 +53,7 @@ export function createServer(opts: ServerOptions = {}): { server: McpServer; sta
   const now = opts.now ?? (() => new Date())
   const state: ServerState = { dataset: null }
 
-  const server = new McpServer({ name: 'crawlcove', version: '1.1.0' })
+  const server = new McpServer({ name: 'crawlcove', version: '1.1.1' })
 
   server.registerTool(
     'crawl_site',
