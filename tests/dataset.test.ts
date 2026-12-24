@@ -38,6 +38,16 @@ describe('shape detection and loading', () => {
 describe('issues', () => {
   const ds = fromJsonText(cliText, 'cli.json')
 
+  it('does not ask a linked PDF for a title or a description', () => {
+    const cli = JSON.parse(cliText)
+    const file = {
+      ...cli.pages[0], url: 'https://acme.test/menu.pdf', finalUrl: 'https://acme.test/menu.pdf', title: null, titleLength: null,
+      metaDescription: null, metaLength: null, h1Count: null, canonical: null, robotsMeta: null, indexable: false, brokenInternalLinks: []
+    }
+    const withFile = fromJsonText(JSON.stringify({ ...cli, pages: [...cli.pages, file] }), 'cli.json')
+    expect(countIssues(withFile)).toEqual(countIssues(ds))
+  })
+
   it('finds every planted issue type once, and skips content checks on broken pages', () => {
     const counts = countIssues(ds)
     expect(counts['broken-page']).toBe(1) // /missing
