@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2, 2026-12-24
+
+- Linked PDFs, images and feeds are no longer reported as `missing-title` and
+  `missing-meta-description`. Only HTML pages are.
+
 ## 1.1.1, 2026-11-29
 
 - Published to npm as `crawlcove-mcp`, so clients start it with `npx -y crawlcove-mcp`.

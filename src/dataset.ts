@@ -243,6 +243,11 @@ export function canonicalizesElsewhere(p: Page): boolean {
   return target !== norm(p.url) && target !== norm(p.finalUrl ?? p.url)
 }
 
+/** True for a URL that answered but is not an HTML page: the crawler parsed nothing out of it. */
+function isFile(p: Page): boolean {
+  return p.h1Count === null && !p.title && !p.metaDescription
+}
+
 /** Every issue on every page, in ISSUE_TYPES order then page order. */
 export function findIssues(dataset: Dataset, only?: IssueType): Issue[] {
   const issues: Issue[] = []
@@ -266,6 +271,7 @@ export function findIssues(dataset: Dataset, only?: IssueType): Issue[] {
       continue // the remaining checks are meaningless on a page that did not load
     }
     if (!okHtml(p)) continue // redirects that were not followed, non-200s without a body
+    if (isFile(p)) continue // a linked PDF, image or feed has no title or description to miss
     if (!p.title || p.title.trim() === '') byType['missing-title'].push({ type: 'missing-title', url: p.url, detail: 'no <title>' })
     else {
       if ((p.titleLength ?? p.title.length) > TITLE_MAX)

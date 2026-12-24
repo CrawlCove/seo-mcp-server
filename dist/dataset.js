@@ -146,6 +146,10 @@ export function canonicalizesElsewhere(p) {
     const target = norm(p.canonical, p.finalUrl ?? p.url);
     return target !== norm(p.url) && target !== norm(p.finalUrl ?? p.url);
 }
+/** True for a URL that answered but is not an HTML page: the crawler parsed nothing out of it. */
+function isFile(p) {
+    return p.h1Count === null && !p.title && !p.metaDescription;
+}
 /** Every issue on every page, in ISSUE_TYPES order then page order. */
 export function findIssues(dataset, only) {
     const issues = [];
@@ -169,6 +173,8 @@ export function findIssues(dataset, only) {
         }
         if (!okHtml(p))
             continue; // redirects that were not followed, non-200s without a body
+        if (isFile(p))
+            continue; // a linked PDF, image or feed has no title or description to miss
         if (!p.title || p.title.trim() === '')
             byType['missing-title'].push({ type: 'missing-title', url: p.url, detail: 'no <title>' });
         else {
