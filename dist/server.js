@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { crawlSite, DEFAULT_CRAWL_OPTIONS, SeedBlockedByRobotsError } from 'crawlcove';
+import { startUrl } from './address.js';
 import { countIssues, describe, findIssues, findPage, fromCliResult, fromJsonText, ISSUE_DESCRIPTIONS, ISSUE_TYPES, listBrokenLinks, listPages } from './dataset.js';
 /** Hard ceiling on a live crawl from the MCP server — bigger sites are what the desktop app is for. */
 export const MAX_LIVE_PAGES = 200;
@@ -22,18 +23,20 @@ export function createServer(opts = {}) {
     const readFile = opts.readFile ?? ((p) => readFileSync(p, 'utf8'));
     const now = opts.now ?? (() => new Date());
     const state = { dataset: null };
-    const server = new McpServer({ name: 'crawlcove', version: '1.1.2' });
+    const server = new McpServer({ name: 'crawlcove', version: '1.1.3' });
     server.registerTool('crawl_site', {
         title: 'Crawl a site',
         description: `Crawl a website live (same-origin, breadth-first, robots.txt respected) and make the result the active dataset for the other tools. ` +
             `Capped at ${MAX_LIVE_PAGES} pages; for a full-site audit with history and Search Console data, use the Crawl Cove desktop app and load its export with load_export.`,
         inputSchema: {
-            url: z.string().url().describe('Start URL, e.g. https://example.com/'),
+            url: z.string().min(1).describe('Start URL, e.g. https://example.com/ or http://localhost:3000'),
             maxPages: z.number().int().min(1).max(MAX_LIVE_PAGES).optional().describe(`Page cap (default ${DEFAULT_LIVE_PAGES}, max ${MAX_LIVE_PAGES})`),
             ignoreRobots: z.boolean().optional().describe('Crawl URLs robots.txt disallows. Only for sites you own.')
         }
-    }, async ({ url, maxPages, ignoreRobots }) => {
+    }, async ({ url: typed, maxPages, ignoreRobots }) => {
+        let url = typed;
         try {
+            url = startUrl(typed);
             const result = await crawl(url, {
                 ...DEFAULT_CRAWL_OPTIONS,
                 userAgent: 'crawlcove-mcp/1.0 (+https://github.com/CrawlCove/seo-mcp-server)',
@@ -44,6 +47,9 @@ export function createServer(opts = {}) {
         }
         catch (err) {
             if (err instanceof SeedBlockedByRobotsError) {
+                // crawlcove 1.2.6 and later says here when the host did not answer, or robots.txt answered an error.
+                if (!err.message.startsWith('robots.txt disallows'))
+                    return fail(`Crawl failed: ${err.message}`);
                 return fail(`robots.txt disallows ${url} for this crawler, so nothing was fetched. If you own the site, call again with ignoreRobots: true.`);
             }
             return fail(`Crawl failed: ${err.message}`);

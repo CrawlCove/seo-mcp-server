@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3, 2026-12-25
+
+- `crawl_site` reads `example.com` and `localhost:3000` without a scheme.
+- With crawlcove 1.2.6, a site that cannot be reached is reported as that, with
+  the reason. It used to be reported as "robots.txt disallows".
+
 ## 1.1.2, 2026-12-24
 
 - Linked PDFs, images and feeds are no longer reported as `missing-title` and
