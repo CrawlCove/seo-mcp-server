@@ -13,6 +13,8 @@ export interface ServerOptions {
 export interface ServerState {
     dataset: Dataset | null;
 }
+/** A JSON file as text. `crawlcove … > crawl.json` in Windows PowerShell writes UTF-16. */
+export declare function readTextFile(path: string): string;
 /** Build the MCP server. `state` is exposed so tests (and embedders) can inspect the active dataset. */
 export declare function createServer(opts?: ServerOptions): {
     server: McpServer;

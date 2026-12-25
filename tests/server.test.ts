@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
@@ -88,6 +90,17 @@ describe('crawlcove MCP server over an in-memory transport', () => {
     }
     expect(await reply('could not reach https://acme.test (ENOTFOUND)')).toBe('Crawl failed: could not reach https://acme.test (ENOTFOUND)')
     expect(await reply('robots.txt disallows https://acme.test/ for this crawler')).toMatch(/call again with ignoreRobots/)
+  })
+
+  it('load_export reads a file saved with a byte-order mark or as UTF-16', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'mcp-'))
+    const json = '\uFEFF' + readFileSync(cliFixturePath, 'utf8')
+    for (const encoding of ['utf8', 'utf16le'] as const) {
+      const path = join(dir, `${encoding}.json`)
+      writeFileSync(path, json, encoding)
+      expect(textOf(await call('load_export', { path }))).toMatch(/6 pages/)
+    }
+    rmSync(dir, { recursive: true })
   })
 
   it('load_export reads a crawlcove-cli file and a desktop export, then get_issues / get_page / list_broken_links answer from it', async () => {
