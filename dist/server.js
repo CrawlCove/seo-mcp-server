@@ -17,13 +17,19 @@ function text(t, structured) {
 function fail(t) {
     return { content: [{ type: 'text', text: t }], isError: true };
 }
+/** A JSON file as text. `crawlcove … > crawl.json` in Windows PowerShell writes UTF-16. */
+export function readTextFile(path) {
+    const bytes = readFileSync(path);
+    const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8';
+    return new TextDecoder(encoding).decode(bytes);
+}
 /** Build the MCP server. `state` is exposed so tests (and embedders) can inspect the active dataset. */
 export function createServer(opts = {}) {
     const crawl = opts.crawl ?? crawlSite;
-    const readFile = opts.readFile ?? ((p) => readFileSync(p, 'utf8'));
+    const readFile = opts.readFile ?? readTextFile;
     const now = opts.now ?? (() => new Date());
     const state = { dataset: null };
-    const server = new McpServer({ name: 'crawlcove', version: '1.1.3' });
+    const server = new McpServer({ name: 'crawlcove', version: '1.1.4' });
     server.registerTool('crawl_site', {
         title: 'Crawl a site',
         description: `Crawl a website live (same-origin, breadth-first, robots.txt respected) and make the result the active dataset for the other tools. ` +

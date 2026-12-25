@@ -47,14 +47,21 @@ function fail(t: string) {
   return { content: [{ type: 'text' as const, text: t }], isError: true as const }
 }
 
+/** A JSON file as text. `crawlcove … > crawl.json` in Windows PowerShell writes UTF-16. */
+export function readTextFile(path: string): string {
+  const bytes = readFileSync(path)
+  const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le' : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8'
+  return new TextDecoder(encoding).decode(bytes)
+}
+
 /** Build the MCP server. `state` is exposed so tests (and embedders) can inspect the active dataset. */
 export function createServer(opts: ServerOptions = {}): { server: McpServer; state: ServerState } {
   const crawl = opts.crawl ?? crawlSite
-  const readFile = opts.readFile ?? ((p: string) => readFileSync(p, 'utf8'))
+  const readFile = opts.readFile ?? readTextFile
   const now = opts.now ?? (() => new Date())
   const state: ServerState = { dataset: null }
 
-  const server = new McpServer({ name: 'crawlcove', version: '1.1.3' })
+  const server = new McpServer({ name: 'crawlcove', version: '1.1.4' })
 
   server.registerTool(
     'crawl_site',

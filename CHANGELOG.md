@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4, 2026-12-25
+
+- `load_export` reads UTF-16 files, which `crawlcove … > crawl.json` writes in
+  Windows PowerShell, and files with a byte-order mark. Both were "not valid JSON".
+
 ## 1.1.3, 2026-12-25
 
 - `crawl_site` reads `example.com` and `localhost:3000` without a scheme.
