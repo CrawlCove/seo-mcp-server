@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { SeedBlockedByRobotsError } from 'crawlcove'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createServer, MAX_LIVE_PAGES } from '../src/server.js'
 
@@ -63,6 +64,30 @@ describe('crawlcove MCP server over an in-memory transport', () => {
     const over = await call('crawl_site', { url: 'https://acme.test/', maxPages: MAX_LIVE_PAGES + 1 })
     expect(over.isError).toBe(true)
     expect(crawlCalls).toEqual([])
+  })
+
+  it('crawl_site reads an address without a scheme', async () => {
+    await call('crawl_site', { url: 'acme.com' })
+    await call('crawl_site', { url: 'localhost:3000' })
+    await call('crawl_site', { url: '<https://acme.com/x>' })
+    expect(crawlCalls.map((c) => c.url)).toEqual(['https://acme.com/', 'http://localhost:3000/', 'https://acme.com/x'])
+  })
+
+  it('crawl_site says robots.txt is the reason only when it is', async () => {
+    const reply = async (message: string): Promise<string> => {
+      const err = new SeedBlockedByRobotsError('https://acme.test/')
+      err.message = message
+      const { server } = createServer({ crawl: (async () => { throw err }) as never })
+      const [a, b] = InMemoryTransport.createLinkedPair()
+      await server.connect(b)
+      const c = new Client({ name: 'test', version: '0.0.0' })
+      await c.connect(a)
+      const r = (await c.callTool({ name: 'crawl_site', arguments: { url: 'acme.test' } })) as ToolResult
+      await c.close()
+      return textOf(r)
+    }
+    expect(await reply('could not reach https://acme.test (ENOTFOUND)')).toBe('Crawl failed: could not reach https://acme.test (ENOTFOUND)')
+    expect(await reply('robots.txt disallows https://acme.test/ for this crawler')).toMatch(/call again with ignoreRobots/)
   })
 
   it('load_export reads a crawlcove-cli file and a desktop export, then get_issues / get_page / list_broken_links answer from it', async () => {
