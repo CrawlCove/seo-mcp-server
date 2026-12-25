@@ -67,10 +67,10 @@ describe('crawlcove MCP server over an in-memory transport', () => {
   })
 
   it('crawl_site reads an address without a scheme', async () => {
-    await call('crawl_site', { url: 'acme.test' })
+    await call('crawl_site', { url: 'acme.com' })
     await call('crawl_site', { url: 'localhost:3000' })
-    await call('crawl_site', { url: '<https://acme.test/x>' })
-    expect(crawlCalls.map((c) => c.url)).toEqual(['https://acme.test/', 'http://localhost:3000/', 'https://acme.test/x'])
+    await call('crawl_site', { url: '<https://acme.com/x>' })
+    expect(crawlCalls.map((c) => c.url)).toEqual(['https://acme.com/', 'http://localhost:3000/', 'https://acme.com/x'])
   })
 
   it('crawl_site says robots.txt is the reason only when it is', async () => {
