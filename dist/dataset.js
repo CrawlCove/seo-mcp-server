@@ -27,7 +27,7 @@ export const ISSUE_DESCRIPTIONS = {
     'long-meta-description': 'Meta description longer than 160 characters',
     'missing-h1': 'No <h1> on a 200 HTML page',
     'multiple-h1': 'More than one <h1>',
-    noindex: 'The page carries a robots noindex directive',
+    noindex: 'A robots or googlebot meta tag, or the X-Robots-Tag header, says noindex',
     'redirect-chain': 'The URL went through 2 or more redirects',
     'missing-canonical': 'No <link rel="canonical"> on an indexable page'
 };
@@ -64,6 +64,8 @@ export function fromDesktopExport(data, origin, now = new Date()) {
             h1Count: p.h1Count,
             canonical: p.canonical,
             robotsMeta: p.robotsMeta,
+            googlebotMeta: p.googlebotMeta ?? null,
+            xRobotsTag: p.xRobotsTag ?? null,
             indexable: p.indexable,
             redirectHops: p.redirectHops,
             fetchError: p.fetchError,
@@ -92,6 +94,8 @@ export function fromCliResult(data, origin, source = 'cli-result', now = new Dat
             h1Count: p.h1Count,
             canonical: p.canonical,
             robotsMeta: p.robotsMeta,
+            googlebotMeta: p.googlebotMeta ?? null,
+            xRobotsTag: p.xRobotsTag ?? null,
             indexable: p.indexable,
             redirectHops: p.redirectHops,
             fetchError: p.fetchError,
@@ -122,8 +126,34 @@ export function fromJsonText(text, origin) {
 export function isBrokenPage(p) {
     return p.fetchError !== null || (p.statusCode !== null && p.statusCode >= 400);
 }
+/** `none` is Google's short form of `noindex, nofollow`; "max-image-preview: none" is about pictures. */
+function saysNoindex(directives) {
+    return /(^|[\s,])(noindex|none)(?=[\s,]|$)/i.test((directives ?? '').replace(/max-[a-z-]+\s*:\s*[^\s,]+/gi, ''));
+}
+/** The header's noindex, for Google or for everyone: a rule for another crawler ("otherbot: noindex, nofollow") holds until the next name. */
+function headerSaysNoindex(header) {
+    let forGoogle = true;
+    for (const part of (header ?? '').split(',')) {
+        const named = /^\s*(?!max-|unavailable_after)([\w-]+)\s*:\s*(.*)$/is.exec(part);
+        if (named)
+            forGoogle = /^googlebot$/i.test(named[1]);
+        if (forGoogle && saysNoindex(named ? named[2] : part))
+            return true;
+    }
+    return false;
+}
+/** Where the page says noindex, in words, or null when it does not. */
+export function noindexSource(p) {
+    if (saysNoindex(p.robotsMeta))
+        return `robots meta: ${p.robotsMeta}`;
+    if (saysNoindex(p.googlebotMeta))
+        return `googlebot meta: ${p.googlebotMeta}`;
+    if (headerSaysNoindex(p.xRobotsTag))
+        return `X-Robots-Tag header: ${p.xRobotsTag}`;
+    return null;
+}
 export function isNoindex(p) {
-    return p.robotsMeta !== null && /noindex/i.test(p.robotsMeta);
+    return noindexSource(p) !== null;
 }
 /**
  * True when the page's rel=canonical names a different URL. Such a page declares
@@ -191,8 +221,9 @@ export function findIssues(dataset, only) {
             byType['missing-h1'].push({ type: 'missing-h1', url: p.url, detail: 'no <h1>' });
         else if (p.h1Count !== null && p.h1Count > 1)
             byType['multiple-h1'].push({ type: 'multiple-h1', url: p.url, detail: `${p.h1Count} <h1> elements` });
-        if (isNoindex(p))
-            byType.noindex.push({ type: 'noindex', url: p.url, detail: `robots meta: ${p.robotsMeta}` });
+        const hidden = noindexSource(p);
+        if (hidden !== null)
+            byType.noindex.push({ type: 'noindex', url: p.url, detail: hidden });
         if (p.redirectHops >= 2)
             byType['redirect-chain'].push({ type: 'redirect-chain', url: p.url, detail: `${p.redirectHops} hops → ${p.finalUrl}` });
         if (p.indexable && (p.canonical === null || p.canonical === ''))

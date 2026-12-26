@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.5, 2026-12-26
+
+- A page kept out of search by the `X-Robots-Tag` header or a `googlebot` meta tag
+  is listed as noindex, with the place it was found. A desktop app export holds the
+  header, and `get_issues` did not read it.
+
 ## 1.1.4, 2026-12-25
 
 - `load_export` reads UTF-16 files, which `crawlcove … > crawl.json` writes in

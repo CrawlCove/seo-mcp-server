@@ -3,7 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { crawlSite, DEFAULT_CRAWL_OPTIONS, SeedBlockedByRobotsError } from 'crawlcove';
 import { startUrl } from './address.js';
-import { countIssues, describe, findIssues, findPage, fromCliResult, fromJsonText, ISSUE_DESCRIPTIONS, ISSUE_TYPES, listBrokenLinks, listPages } from './dataset.js';
+import { countIssues, describe, findIssues, findPage, fromCliResult, fromJsonText, ISSUE_DESCRIPTIONS, ISSUE_TYPES, listBrokenLinks, listPages, noindexSource } from './dataset.js';
 /** Hard ceiling on a live crawl from the MCP server — bigger sites are what the desktop app is for. */
 export const MAX_LIVE_PAGES = 200;
 const DEFAULT_LIVE_PAGES = 50;
@@ -29,7 +29,7 @@ export function createServer(opts = {}) {
     const readFile = opts.readFile ?? readTextFile;
     const now = opts.now ?? (() => new Date());
     const state = { dataset: null };
-    const server = new McpServer({ name: 'crawlcove', version: '1.1.4' });
+    const server = new McpServer({ name: 'crawlcove', version: '1.1.5' });
     server.registerTool('crawl_site', {
         title: 'Crawl a site',
         description: `Crawl a website live (same-origin, breadth-first, robots.txt respected) and make the result the active dataset for the other tools. ` +
@@ -133,7 +133,7 @@ export function createServer(opts = {}) {
             `URL: ${page.url}`,
             page.finalUrl && page.finalUrl !== page.url ? `Final URL: ${page.finalUrl} (${page.redirectHops} redirect hop(s))` : null,
             `Status: ${page.statusCode ?? 'none'}${page.fetchError ? ` (fetch error: ${page.fetchError})` : ''}`,
-            `Indexable: ${page.indexable ? 'yes' : 'no'}${page.robotsMeta ? ` (robots meta: ${page.robotsMeta})` : ''}`,
+            `Indexable: ${page.indexable ? 'yes' : 'no'}${noindexSource(page) ? ` (${noindexSource(page)})` : page.robotsMeta ? ` (robots meta: ${page.robotsMeta})` : ''}`,
             `Title: ${page.title ?? '(none)'}${page.titleLength !== null ? ` [${page.titleLength} chars]` : ''}`,
             `Meta description: ${page.metaDescription ?? '(none)'}${page.metaLength !== null ? ` [${page.metaLength} chars]` : ''}`,
             `H1 count: ${page.h1Count ?? 'n/a'}`,

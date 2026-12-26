@@ -14,6 +14,7 @@ import {
   ISSUE_TYPES,
   listBrokenLinks,
   listPages,
+  noindexSource,
   type Dataset
 } from './dataset.js'
 
@@ -61,7 +62,7 @@ export function createServer(opts: ServerOptions = {}): { server: McpServer; sta
   const now = opts.now ?? (() => new Date())
   const state: ServerState = { dataset: null }
 
-  const server = new McpServer({ name: 'crawlcove', version: '1.1.4' })
+  const server = new McpServer({ name: 'crawlcove', version: '1.1.5' })
 
   server.registerTool(
     'crawl_site',
@@ -180,7 +181,7 @@ export function createServer(opts: ServerOptions = {}): { server: McpServer; sta
         `URL: ${page.url}`,
         page.finalUrl && page.finalUrl !== page.url ? `Final URL: ${page.finalUrl} (${page.redirectHops} redirect hop(s))` : null,
         `Status: ${page.statusCode ?? 'none'}${page.fetchError ? ` (fetch error: ${page.fetchError})` : ''}`,
-        `Indexable: ${page.indexable ? 'yes' : 'no'}${page.robotsMeta ? ` (robots meta: ${page.robotsMeta})` : ''}`,
+        `Indexable: ${page.indexable ? 'yes' : 'no'}${noindexSource(page) ? ` (${noindexSource(page)})` : page.robotsMeta ? ` (robots meta: ${page.robotsMeta})` : ''}`,
         `Title: ${page.title ?? '(none)'}${page.titleLength !== null ? ` [${page.titleLength} chars]` : ''}`,
         `Meta description: ${page.metaDescription ?? '(none)'}${page.metaLength !== null ? ` [${page.metaLength} chars]` : ''}`,
         `H1 count: ${page.h1Count ?? 'n/a'}`,

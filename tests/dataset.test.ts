@@ -118,3 +118,20 @@ describe('lookups', () => {
     expect(listPages(ds, { urlContains: 'blog' })).toHaveLength(1)
   })
 })
+
+describe('noindex', () => {
+  it('is found in the googlebot tag and the X-Robots-Tag header of a desktop export', () => {
+    const data = JSON.parse(desktopText)
+    const base = { ...data.pages[0], robotsMeta: null, xRobotsTag: null }
+    data.pages = [
+      { ...base, url: 'https://a.example/header', indexable: false, xRobotsTag: 'noindex' },
+      { ...base, url: 'https://a.example/googlebot', indexable: false, googlebotMeta: 'none' },
+      { ...base, url: 'https://a.example/other', xRobotsTag: 'otherbot: noindex, nofollow' },
+      { ...base, url: 'https://a.example/pictures', robotsMeta: 'max-image-preview: none' }
+    ]
+    expect(findIssues(fromJsonText(JSON.stringify(data), 'x.json'), 'noindex').map((i) => [i.url.slice(18), i.detail])).toEqual([
+      ['header', 'X-Robots-Tag header: noindex'],
+      ['googlebot', 'googlebot meta: none']
+    ])
+  })
+})
