@@ -16,6 +16,10 @@ export interface Page {
     h1Count: number | null;
     canonical: string | null;
     robotsMeta: string | null;
+    /** The googlebot meta tag. null when the source does not record it. */
+    googlebotMeta: string | null;
+    /** The X-Robots-Tag response header. null when absent, or when the source does not record it. */
+    xRobotsTag: string | null;
     indexable: boolean;
     redirectHops: number;
     fetchError: string | null;
@@ -58,6 +62,8 @@ interface DesktopExportPage {
     metaLength: number | null;
     canonical: string | null;
     robotsMeta: string | null;
+    googlebotMeta?: string | null;
+    xRobotsTag?: string | null;
     h1Count: number | null;
     wordCount: number | null;
     redirectHops: number;
@@ -76,6 +82,8 @@ interface CliPage {
     h1Count: number | null;
     canonical: string | null;
     robotsMeta: string | null;
+    googlebotMeta?: string | null;
+    xRobotsTag?: string | null;
     indexable: boolean;
     brokenInternalLinks: string[];
 }
@@ -94,6 +102,8 @@ export declare function fromCliResult(data: CliResultLike, origin: string, sourc
 /** Parse already-read JSON text into a Dataset, whichever supported shape it is. Throws with a clear message otherwise. */
 export declare function fromJsonText(text: string, origin: string): Dataset;
 export declare function isBrokenPage(p: Page): boolean;
+/** Where the page says noindex, in words, or null when it does not. */
+export declare function noindexSource(p: Page): string | null;
 export declare function isNoindex(p: Page): boolean;
 /**
  * True when the page's rel=canonical names a different URL. Such a page declares
