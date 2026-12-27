@@ -231,6 +231,14 @@ export function isBrokenPage(p: Page): boolean {
   return p.fetchError !== null || (p.statusCode !== null && p.statusCode >= 400)
 }
 
+/** Why the page did not load. A 401, 403, 418 or 429 is an answer to the crawler, not about the page: say so, or "HTTP 403" reads as a dead page. */
+function failureOf(p: Page): string {
+  if (p.fetchError !== null) return p.fetchError
+  return [401, 403, 418, 429].includes(p.statusCode ?? 0)
+    ? `HTTP ${p.statusCode}: the site refused the crawler, so this page was not checked. It may work in a browser`
+    : `HTTP ${p.statusCode}`
+}
+
 /** `none` is Google's short form of `noindex, nofollow`; "max-image-preview: none" is about pictures. */
 function saysNoindex(directives: string | null): boolean {
   return /(^|[\s,])(noindex|none)(?=[\s,]|$)/i.test((directives ?? '').replace(/max-[a-z-]+\s*:\s*[^\s,]+/gi, ''))
@@ -303,7 +311,7 @@ export function findIssues(dataset: Dataset, only?: IssueType): Issue[] {
   const byType = Object.fromEntries(ISSUE_TYPES.map((t) => [t, [] as Issue[]])) as unknown as Record<IssueType, Issue[]>
   for (const p of pages) {
     if (isBrokenPage(p)) {
-      byType['broken-page'].push({ type: 'broken-page', url: p.url, detail: p.fetchError ?? `HTTP ${p.statusCode}` })
+      byType['broken-page'].push({ type: 'broken-page', url: p.url, detail: failureOf(p) })
       continue // the remaining checks are meaningless on a page that did not load
     }
     if (!okHtml(p)) continue // redirects that were not followed, non-200s without a body
