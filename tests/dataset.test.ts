@@ -61,6 +61,18 @@ describe('issues', () => {
     expect(counts['long-title']).toBe(0)
   })
 
+  it('says that a page which refused the crawler was not checked', () => {
+    const page = (url: string, statusCode: number) => ({
+      url, finalUrl: url, statusCode, redirectHops: 0, fetchError: null, title: null, titleLength: null, metaDescription: null, metaLength: null,
+      h1Count: null, canonical: null, robotsMeta: null, indexable: false, brokenInternalLinks: []
+    })
+    const pages = [page('https://acme.test/', 403), page('https://acme.test/gone', 404)]
+    const d = fromJsonText(JSON.stringify({ seedUrl: 'https://acme.test/', crawledAt: '2026-12-27T00:00:00.000Z', maxPages: 100, pageCount: 2, truncated: false, pages }), 'x.json')
+    const [refused, gone] = findIssues(d, 'broken-page').map((i) => i.detail)
+    expect(refused).toContain('refused the crawler, so this page was not checked')
+    expect(gone).toBe('HTTP 404')
+  })
+
   it('does not call canonicalised variants or noindex pages duplicate titles', () => {
     const page = (url: string, extra: Record<string, unknown> = {}) => ({
       url, finalUrl: url, statusCode: 200, redirectHops: 0, fetchError: null, title: 'Shop | Harbour Lights', titleLength: 21,

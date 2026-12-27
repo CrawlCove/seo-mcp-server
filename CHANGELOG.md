@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- A page that answered 401, 403, 418 or 429 is still listed under `broken-page`, but the detail says the
+  site refused the crawler and the page may be fine. It used to say only "HTTP 403".
+
 ## 1.1.5, 2026-12-26
 
 - A page kept out of search by the `X-Robots-Tag` header or a `googlebot` meta tag
